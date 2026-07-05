@@ -1,0 +1,130 @@
+// ==========================================
+// Prisma Schema - LMS (Plataforma de Cursos)
+// Base de datos: PostgreSQL
+// ==========================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------
+// ENUMS
+// ------------------------------------------
+
+enum Rol {
+  ADMINISTRADOR
+  DOCENTE
+  ESTUDIANTE
+}
+
+enum Nivel {
+  BASICO
+  INTERMEDIO
+  AVANZADO
+}
+
+enum EstadoInscripcion {
+  ACTIVO
+  COMPLETADO
+  CANCELADO
+}
+
+// ------------------------------------------
+// MODELOS
+// ------------------------------------------
+
+model User {
+  id        String   @id @default(uuid())
+  nombre    String
+  email     String   @unique
+  password  String
+  rol       Rol      @default(ESTUDIANTE)
+  avatar    String?
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relaciones
+  cursosCreados Course[]     @relation("DocenteCursos")
+  inscripciones Enrollment[]
+
+  @@map("users")
+}
+
+model Course {
+  id          String   @id @default(uuid())
+  titulo      String
+  descripcion String
+  categoria   String   @default("General")
+  imagen      String?  @default("/courses/default.jpg")
+  nivel       Nivel    @default(BASICO)
+  precio      Float    @default(0)
+  publicado   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  docenteId String
+  docente   User   @relation("DocenteCursos", fields: [docenteId], references: [id], onDelete: Cascade)
+
+  lecciones     Lesson[]
+  inscripciones Enrollment[]
+
+  @@map("courses")
+}
+
+model Lesson {
+  id          String   @id @default(uuid())
+  titulo      String
+  contenido   String
+  videoUrl    String?
+  orden       Int      @default(1)
+  duracionMin Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  progresos LessonProgress[]
+
+  @@map("lessons")
+}
+
+model Enrollment {
+  id                 String            @id @default(uuid())
+  fechaInscripcion   DateTime          @default(now())
+  estado             EstadoInscripcion @default(ACTIVO)
+  porcentajeAvance   Float             @default(0)
+  fechaCompletado    DateTime?
+
+  studentId String
+  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  progresos LessonProgress[]
+
+  @@unique([studentId, courseId]) // un estudiante solo puede inscribirse una vez por curso
+  @@map("enrollments")
+}
+
+model LessonProgress {
+  id              String    @id @default(uuid())
+  completado      Boolean   @default(false)
+  fechaCompletado DateTime?
+
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, lessonId]) // un registro de avance por leccion e inscripcion
+  @@map("lesson_progress")
+}

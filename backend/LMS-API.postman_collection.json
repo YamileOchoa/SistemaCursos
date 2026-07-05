@@ -1,0 +1,190 @@
+{
+  "info": {
+    "name": "LMS API - Modulo 5",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "tokenDocente", "value": "" },
+    { "key": "tokenEstudiante", "value": "" },
+    { "key": "courseId", "value": "" },
+    { "key": "lessonId", "value": "" },
+    { "key": "enrollmentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@lms.com\",\n  \"password\": \"Admin123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Docente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"docente@lms.com\",\n  \"password\": \"Docente123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Estudiante",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"estudiante@lms.com\",\n  \"password\": \"Estudiante123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nuevo Usuario\",\n  \"email\": \"nuevo@lms.com\",\n  \"password\": \"123456\",\n  \"rol\": \"estudiante\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEstudiante}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courses",
+      "item": [
+        {
+          "name": "Listar cursos",
+          "request": { "method": "GET", "url": "{{baseUrl}}/courses" }
+        },
+        {
+          "name": "Crear curso (Docente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenDocente}}" }
+            ],
+            "url": "{{baseUrl}}/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"React desde cero\",\n  \"descripcion\": \"Curso completo de React\",\n  \"categoria\": \"Programación\",\n  \"nivel\": \"basico\",\n  \"precio\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Ver curso por ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/courses/{{courseId}}" }
+        },
+        {
+          "name": "Actualizar curso",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenDocente}}" }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"precio\": 49.99\n}" }
+          }
+        },
+        {
+          "name": "Eliminar curso",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenDocente}}" }],
+            "url": "{{baseUrl}}/courses/{{courseId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lessons",
+      "item": [
+        {
+          "name": "Crear leccion",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenDocente}}" }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Introduccion\",\n  \"contenido\": \"Contenido de la leccion\",\n  \"orden\": 1,\n  \"duracionMin\": 10\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar lecciones",
+          "request": { "method": "GET", "url": "{{baseUrl}}/courses/{{courseId}}/lessons" }
+        }
+      ]
+    },
+    {
+      "name": "Enrollments",
+      "item": [
+        {
+          "name": "Inscribirse (Estudiante)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenEstudiante}}" }
+            ],
+            "url": "{{baseUrl}}/enrollments",
+            "body": { "mode": "raw", "raw": "{\n  \"courseId\": \"{{courseId}}\"\n}" }
+          }
+        },
+        {
+          "name": "Mis inscripciones",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEstudiante}}" }],
+            "url": "{{baseUrl}}/enrollments"
+          }
+        },
+        {
+          "name": "Marcar avance de leccion",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenEstudiante}}" }
+            ],
+            "url": "{{baseUrl}}/enrollments/{{enrollmentId}}/progress",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lessonId\": \"{{lessonId}}\",\n  \"completado\": true\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

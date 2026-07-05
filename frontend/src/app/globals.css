@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #F6FAFD;
+  color: #0A1931;
+}
+
+::selection {
+  background-color: #B3CFE5;
+  color: #0A1931;
+}
+
+/* Foco visible accesible en toda la app */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #4A7FA7;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.container-app {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-primary {
+  @apply btn bg-ink text-cloud hover:bg-deep active:scale-[0.98];
+}
+
+.btn-secondary {
+  @apply btn bg-mist text-ink hover:bg-steel hover:text-cloud active:scale-[0.98];
+}
+
+.btn-outline {
+  @apply btn border border-deep text-deep hover:bg-deep hover:text-cloud active:scale-[0.98];
+}
+
+.btn-danger {
+  @apply btn bg-red-50 text-red-700 hover:bg-red-600 hover:text-white active:scale-[0.98];
+}
+
+.input {
+  @apply w-full rounded-xl border border-mist bg-white px-4 py-2.5 text-sm text-ink placeholder:text-steel/60 focus:border-steel focus:outline-none focus:ring-2 focus:ring-steel/30 transition;
+}
+
+.label {
+  @apply mb-1.5 block text-sm font-medium text-deep;
+}
+
+.card {
+  @apply rounded-2xl border border-mist/60 bg-white shadow-card;
+}
